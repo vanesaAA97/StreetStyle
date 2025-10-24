@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreetStyle by Juan Andrés</title>
+<style>
+/* 🎨 PALETA DE COLORES */
+:root {
+  --carbon: #1C1C1C;
+  --smoke: #A0A0A0;
+  --neon: #FFD447;
+  --white: #fff;
+}
+
+/* 🌐 ESTILOS BASE */
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--carbon);
+  color: var(--white);
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  color: var(--neon);
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+
+/* 🧢 FILTRO DE CATEGORÍAS */
+.filtros {
+  margin-bottom: 25px;
+}
+.filtros select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--smoke);
+  background-color: var(--carbon);
+  color: var(--white);
+  font-weight: 500;
+  transition: 0.3s;
+}
+.filtros select:hover {
+  border-color: var(--neon);
+}
+
+/* 🛍️ PRODUCTOS */
+.producto {
+  border: 1px solid var(--smoke);
+  background: #2a2a2a;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px;
+  display: inline-block;
+  width: 220px;
+  vertical-align: top;
+  transition: transform 0.2s, box-shadow 0.3s;
+}
+.producto:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(255, 212, 71, 0.3);
+}
+.producto img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.producto h3 {
+  color: var(--neon);
+  font-size: 1.05rem;
+  margin: 10px 0 5px;
+}
+.producto p {
+  color: var(--smoke);
+  font-size: 0.95rem;
+}
+.producto button {
+  background-color: var(--neon);
+  border: none;
+  color: var(--carbon);
+  font-weight: bold;
+  padding: 8px 10px;
+  margin-top: 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.producto button:hover {
+  background-color: #ffe370;
+}
+
+/* 🛒 CARRITO */
+.carrito {
+  margin-top: 40px;
+  padding: 20px;
+  background: #2a2a2a;
+  border-radius: 10px;
+  text-align: left;
+  display: inline-block;
+  width: 340px;
+}
+.carrito h2 {
+  color: var(--neon);
+}
+.carrito button {
+  background-color: var(--neon);
+  border: none;
+  color: var(--carbon);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.carrito button.vaciar {
+  background-color: #ff3b3b;
+  color: white;
+}
+.carrito ul {
+  list-style: none;
+  padding-left: 0;
+}
+.carrito li {
+  border-bottom: 1px solid var(--smoke);
+  padding: 5px 0;
+  font-size: 0.9rem;
+}
+
+/* 💳 PAYPAL */
+#paypal-btn {
+  margin-top: 10px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<h1>StreetStyle by Juan Andrés</h1>
+
+<div class="filtros">
+  <label for="categoria">Filtrar por categoría: </label>
+  <select id="categoria">
+    <option value="todos">Todos</option>
+    <option value="Hoodies">Hoodies</option>
+    <option value="Gorras">Gorras</option>
+    <option value="Busos">Busos Oversize</option>
+  </select>
+</div>
+
+<div id="productos"></div>
+
+<div class="carrito">
+  <h2>🛒 Carrito de Compras</h2>
+  <ul id="lista-carrito"></ul>
+  <p><strong>Total: <span id="total">$0</span></strong></p>
+  <button class="vaciar" onclick="vaciarCarrito()">🧼 Vaciar Carrito</button>
+  <button id="finalizar-btn">✅ Finalizar Compra</button>
+  <div id="paypal-btn"></div>
+</div>
+
+<script>
+// 🧾 PRODUCTOS
+const productos = [
+  { id: 1, nombre: "Hoodie “Black Street”", precio: 120000, categoria: "Hoodies", imagen: "https://i.pinimg.com/736x/20/6a/d4/206ad41f7475aa1af86fe820d8f06799.jpg" },
+  { id: 2, nombre: "Hoodie “Retro Gray”", precio: 115000, categoria: "Hoodies", imagen: "https://i.pinimg.com/1200x/07/fb/ae/07fbaec52a6af8200d438ed811243ffd.jpg" },
+  { id: 3, nombre: "Gorra “NYC Flat”", precio: 75000, categoria: "Gorras", imagen: "https://i.pinimg.com/736x/da/50/9f/da509fef3ccff055dbeb979bb9e0b85b.jpg" },
+  { id: 4, nombre: "Gorra “Classic White”", precio: 70000, categoria: "Gorras", imagen: "https://i.pinimg.com/1200x/93/ef/d2/93efd2502f89e1687b582c0e99989634.jpg" },
+  { id: 5, nombre: "Buso Oversize “Storm”", precio: 95000, categoria: "Busos", imagen: "https://i.pinimg.com/736x/8b/6e/bb/8b6ebb12f625f701cd77deab58bf704f.jpg" },
+  { id: 6, nombre: "Buso Oversize “Skyline”", precio: 99000, categoria: "Busos", imagen: "https://i.pinimg.com/1200x/52/0d/f4/520df45226cce8a786a2a57e005c9a0b.jpg" }
+];
+
+// 💾 LOCAL STORAGE
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+const contenedorProductos = document.getElementById("productos");
+const listaCarrito = document.getElementById("lista-carrito");
+const totalCarrito = document.getElementById("total");
+const paypalBtn = document.getElementById("paypal-btn");
+
+function renderProductos(lista) {
+  contenedorProductos.innerHTML = "";
+  lista.forEach(prod => {
+    const div = document.createElement("div");
+    div.className = "producto";
+    div.innerHTML = `
+      <img src="${prod.imagen}" alt="${prod.nombre}">
+      <h3>${prod.nombre}</h3>
+      <p>${formatearPrecio(prod.precio)}</p>
+      <button onclick="agregarAlCarrito(${prod.id})">Agregar al carrito</button>
+    `;
+    contenedorProductos.appendChild(div);
+  });
+}
+
+function formatearPrecio(valor) {
+  return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(valor);
+}
+
+function agregarAlCarrito(id) {
+  const productoExistente = carrito.find(p => p.id === id);
+  if (productoExistente) {
+    productoExistente.cantidad++;
+  } else {
+    const producto = productos.find(p => p.id === id);
+    carrito.push({ ...producto, cantidad: 1 });
+  }
+  guardarCarrito();
+  actualizarCarrito();
+}
+
+function guardarCarrito() {
+  localStorage.setItem("carrito", JSON.stringify(carrito));
+}
+
+function actualizarCarrito() {
+  listaCarrito.innerHTML = "";
+  let total = 0;
+  carrito.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = `${item.nombre} x${item.cantidad} - ${formatearPrecio(item.precio * item.cantidad)}`;
+    listaCarrito.appendChild(li);
+    total += item.precio * item.cantidad;
+  });
+
+  totalCarrito.textContent = formatearPrecio(total);
+  paypalBtn.style.display = total > 0 ? "block" : "none";
+  guardarCarrito();
+}
+
+function vaciarCarrito() {
+  if (confirm("¿Seguro que deseas vaciar el carrito?")) {
+    carrito = [];
+    guardarCarrito();
+    actualizarCarrito();
+  }
+}
+
+document.getElementById("finalizar-btn").onclick = () => {
+  if (carrito.length === 0) {
+    alert("El carrito está vacío.");
+    return;
+  }
+  alert("🖤 ¡Gracias por tu compra en StreetStyle!");
+  carrito = [];
+  guardarCarrito();
+  actualizarCarrito();
+};
+
+// 🔍 FILTRO POR CATEGORÍA
+document.getElementById("categoria").addEventListener("change", e => {
+  const categoria = e.target.value;
+  if (categoria === "todos") renderProductos(productos);
+  else renderProductos(productos.filter(p => p.categoria === categoria));
+});
+
+// Render inicial
+renderProductos(productos);
+actualizarCarrito();
+
+// 💳 PAYPAL SANDBOX
+paypalBtn.innerHTML = `
+  <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg" width="120" alt="PayPal">
+  <p style="color: var(--smoke); font-size: 0.8rem;">(Simulación sandbox visible solo con total > 0)</p>
+`;
+</script>
+
+</body>
+</html>
